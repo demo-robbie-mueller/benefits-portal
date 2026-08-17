@@ -1,0 +1,40 @@
+version: '3.3'
+
+services:
+  fireflyiii:
+    image: fireflyiii-redsentry:latest
+    hostname: fireflyiii
+    container_name: fireflyiii_app
+    restart: always
+    volumes:
+      - firefly_iii_upload:/var/www/html/storage/upload
+    env_file: .env
+    networks:
+      - firefly_iii
+    depends_on:
+      - fireflyiiidb
+    ports:
+      - 8080:8080
+
+  fireflyiiidb:
+    image: mariadb
+    hostname: fireflyiiidb
+    container_name: fireflyiii_db
+    restart: always
+    environment:
+      - MYSQL_RANDOM_ROOT_PASSWORD=yes
+      - MYSQL_USER=firefly
+      - MYSQL_PASSWORD=secret_firefly_password
+      - MYSQL_DATABASE=firefly
+    volumes:
+      - firefly_iii_db:/var/lib/mysql
+    networks:
+      - firefly_iii
+
+volumes:
+   firefly_iii_upload:
+   firefly_iii_db:
+
+networks:
+  firefly_iii:
+    driver: bridge
